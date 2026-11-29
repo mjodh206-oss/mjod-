@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.venv/
+.env
+.env.*
+__pycache__/
+*.pyc
+scripts/tunguska/renders/
+scripts/tunguska/public/voiceover.mp3
+scripts/tunguska/public/voice.wav
+scripts/tunguska/public/soundscape.wav
+scripts/tunguska/public/mix.wav
