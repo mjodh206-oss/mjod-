@@ -1,0 +1,5 @@
+# large generated media
+output/*.mp4
+work/
+__pycache__/
+*.pyc

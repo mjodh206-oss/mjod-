@@ -1,0 +1,49 @@
+{
+ "factor": 1.2936,
+ "lead": 0.55,
+ "gap": 0.26,
+ "tail": 1.55,
+ "segments": [
+  {
+   "name": "01_hook",
+   "start": 0.55,
+   "dur": 4.846
+  },
+  {
+   "name": "02_1587",
+   "start": 5.656,
+   "dur": 8.491
+  },
+  {
+   "name": "03_departure",
+   "start": 14.406,
+   "dur": 6.945
+  },
+  {
+   "name": "04_threeyears",
+   "start": 21.612,
+   "dur": 7.482
+  },
+  {
+   "name": "05_return",
+   "start": 29.354,
+   "dur": 9.436
+  },
+  {
+   "name": "06_croatoan",
+   "start": 39.05,
+   "dur": 6.976
+  },
+  {
+   "name": "07_theory",
+   "start": 46.286,
+   "dur": 9.45
+  },
+  {
+   "name": "08_end",
+   "start": 55.997,
+   "dur": 3.413
+  }
+ ],
+ "total": 60.96
+}
