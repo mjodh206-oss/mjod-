@@ -72,7 +72,7 @@ def build(spec):
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 
     if style == "impact":
-        fnt = font("Amiri-Bold.ttf", 152)
+        fnt = font("Amiri-Bold.ttf", int(spec.get("size", 152)))
         lines = wrap(spec["ar"], fnt, 940, rtl=True)
         imgs = [_text_img(l, fnt, CREAM) for l in lines]
         imgs = [i for i in imgs if i is not None]
@@ -91,7 +91,7 @@ def build(spec):
             y += im.size[1] + int(fnt.size * 0.22)
 
     elif style == "quote":
-        fnt = font("Amiri-Bold.ttf", 82)
+        fnt = font("Amiri-Bold.ttf", int(spec.get("size", 82)))
         im = _text_img(spec["ar"], fnt, CREAM)
         y = spec["y"] * H
         scrim = _scrim((W, H), (W / 2, y + 30), (470, 150), 0.5)

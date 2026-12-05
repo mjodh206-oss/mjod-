@@ -121,6 +121,11 @@ def text_size(txt, fnt, rtl=False):
 
 
 def wrap(txt, fnt, maxw, rtl=False):
+    if "\n" in txt:
+        out = []
+        for part in txt.split("\n"):
+            out.extend(wrap(part, fnt, maxw, rtl))
+        return out
     words, lines, cur = txt.split(" "), [], ""
     for w0 in words:
         trial = (cur + " " + w0).strip()

@@ -3,3 +3,5 @@ output/*.mp4
 work/
 __pycache__/
 *.pyc
+audio/master*.wav
+output/*.srt
