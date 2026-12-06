@@ -10,3 +10,5 @@ scripts/tunguska/public/voiceover.mp3
 scripts/tunguska/public/voice.wav
 scripts/tunguska/public/soundscape.wav
 scripts/tunguska/public/mix.wav
+scripts/panam914/public/*.wav
+scripts/panam914/preview-*.png
