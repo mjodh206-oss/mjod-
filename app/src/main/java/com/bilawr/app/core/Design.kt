@@ -129,7 +129,8 @@ data class WidgetDesign(
     }.toString()
 
     companion object {
-        fun decode(raw: String): WidgetDesign? = runCatching {
+        fun decode(raw: String?): WidgetDesign? = runCatching {
+            if (raw.isNullOrEmpty()) return@runCatching null
             val o = JSONObject(raw)
             WidgetDesign(
                 id = o.getString("id"),

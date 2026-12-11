@@ -722,3 +722,5 @@ private fun readBattery(context: android.content.Context): Int {
         val scale = intent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
         if (level >= 0) level * 100 / scale else 100
     }.getOrDefault(100)
+    }
+}

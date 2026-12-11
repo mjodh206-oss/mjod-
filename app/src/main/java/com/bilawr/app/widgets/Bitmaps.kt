@@ -122,7 +122,7 @@ object Bitmaps {
         val pad = stroke + 2f * density
         val rect = RectF(pad, pad, w - pad, h - pad)
         val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = trackColor.toInt()
+            this.color = trackColor.toInt()
             style = Paint.Style.STROKE
             strokeCap = Paint.Cap.ROUND
             strokeWidth = stroke

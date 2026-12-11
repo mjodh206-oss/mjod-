@@ -18,6 +18,8 @@ import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.size
+import androidx.glance.layout.width
+import androidx.glance.layout.height
 import com.bilawr.app.MainActivity
 import com.bilawr.app.core.WidgetDesign
 import android.util.LruCache
@@ -126,7 +128,7 @@ fun GText(
     Image(
         provider = ImageProvider(bmp),
         contentDescription = text,
-        modifier = modifier.size(bmp.width / density, bmp.height / density)
+        modifier = modifier.width((bmp.width / density).dp).height((bmp.height / density).dp)
     )
 }
 

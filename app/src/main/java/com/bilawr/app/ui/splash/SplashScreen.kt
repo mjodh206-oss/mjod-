@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,7 +41,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -196,37 +197,25 @@ fun SplashScreen(
                 // زخرفة أرابيسك تُرسم خطّاً خطّاً (نجمة دمشقية + دائرة)
                 if (starP > 0f) {
                     val r = minDim * 0.21f
-                    val star = Path().apply {
-                        moveTo(cx - r, cy - r); lineTo(cx + r, cy - r); lineTo(cx + r, cy + r)
-                        lineTo(cx - r, cy + r); close()
-                        moveTo(cx, cy - r * 1.32f); lineTo(cx + r * 1.32f, cy)
-                        lineTo(cx, cy + r * 1.32f); lineTo(cx - r * 1.32f, cy); close()
-                    }
-                    val measure = PathMeasure(star, false)
-                    val seg = Path()
-                    measure.getSegment(0f, measure.length * starP, seg, true)
-                    drawPath(
-                        seg,
-                        color = gold.copy(alpha = 0.85f * (1f - outroP)),
-                        style = Stroke(width = minDim * 0.006f, cap = StrokeCap.Round)
+                    val starStroke = gold.copy(alpha = 0.85f * (1f - outroP))
+                    val sw = minDim * 0.006f
+                    strokePartial(
+                        listOf(Offset(cx - r, cy - r), Offset(cx + r, cy - r), Offset(cx + r, cy + r), Offset(cx - r, cy + r), Offset(cx - r, cy - r)),
+                        starP, starStroke, sw
+                    )
+                    strokePartial(
+                        listOf(Offset(cx, cy - r * 1.32f), Offset(cx + r * 1.32f, cy), Offset(cx, cy + r * 1.32f), Offset(cx - r * 1.32f, cy), Offset(cx, cy - r * 1.32f)),
+                        starP, starStroke, sw
                     )
                     // دائرة البلّورة تُرسم تدريجياً مع النجمة
                     if (starP > 0.4f) {
-                        val circlePath = Path().apply {
-                            val rr = minDim * 0.155f
-                            addOval(
-                                androidx.compose.ui.geometry.Rect(cx - rr, cy - rr, cx + rr, cy + rr)
-                            )
-                        }
-                        val cm = PathMeasure(circlePath, false)
-                        val cseg = Path()
+                        val rr = minDim * 0.155f
                         val cp = ((starP - 0.4f) / 0.6f).coerceIn(0f, 1f)
-                        cm.getSegment(0f, cm.length * cp, cseg, true)
-                        drawPath(
-                            cseg,
-                            color = gold.copy(alpha = 0.9f * (1f - outroP)),
-                            style = Stroke(width = minDim * 0.006f, cap = StrokeCap.Round)
-                        )
+                        val circ = (0..40).map { i ->
+                            val a = i * 2f * kotlin.math.PI.toFloat() / 40f
+                            Offset(cx + rr * kotlin.math.cos(a), cy + rr * kotlin.math.sin(a))
+                        }
+                        strokePartial(circ, cp, gold.copy(alpha = 0.9f * (1f - outroP)), minDim * 0.006f)
                     }
                 }
 
@@ -287,11 +276,6 @@ fun SplashScreen(
                             fontSize = (minDim * 0.145f).sp,
                             color = ivory.copy(alpha = logoP * (1f - outroP)),
                             textAlign = TextAlign.Center,
-                            shadow = androidx.compose.ui.text.style.Shadow(
-                                color = gold.copy(alpha = 0.55f * logoP),
-                                offset = Offset(0f, 0f),
-                                blurRadius = 18f
-                            )
                         )
                     )
                     Spacer(Modifier.height((minDim * 0.035f).dp))
@@ -384,6 +368,25 @@ private fun lerpColor(a: Color, b: Color, f: Float): Color = Color(
 )
 
 /** نغمة زجاج قصيرة (< ثانية) — معطّلة افتراضياً. */
+private fun DrawScope.strokePartial(points: List<Offset>, progress: Float, color: Color, width: Float) {
+    if (progress <= 0f || points.size < 2) return
+    val lens = FloatArray(points.size - 1) { i -> (points[i + 1] - points[i]).getDistance() }
+    val total = lens.sum().coerceAtLeast(0.001f)
+    val target = total * progress.coerceIn(0f, 1f)
+    var acc = 0f
+    for (i in lens.indices) {
+        val l = lens[i]
+        if (acc + l <= target) {
+            drawLine(color, points[i], points[i + 1], strokeWidth = width)
+        } else {
+            val f = ((target - acc) / l).coerceIn(0f, 1f)
+            drawLine(color, points[i], points[i] + (points[i + 1] - points[i]) * f, strokeWidth = width)
+            return
+        }
+        acc += l
+    }
+}
+
 object GlassChime {
     fun play() {
         runCatching {
