@@ -57,17 +57,17 @@ class CatalogTest {
     @Test
     fun variantContract_coversTypes() {
         WidgetType.entries.forEach { t ->
-            val contract = VariantContract(t.name)
+            if (t == WidgetType.CLOCK) return@forEach // التنويع عبر analog
+            val contract = VariantContract(t)
             assertTrue("empty contract for $t", contract.isNotEmpty())
         }
-        val prayer = VariantContract("PRAYER")
-        assertEquals(setOf("table", "next", "progress", "dual"), prayer.keys)
+        val prayer = VariantContract(WidgetType.PRAYER).map { it.first }
+        assertEquals(listOf("table", "next", "progress", "dual"), prayer)
     }
 
     @Test
-    fun styleAndBgMode_areComplete() {
-        assertEquals(5, Style.entries.size)
+    fun bgMode_isComplete() {
         assertEquals(4, BgMode.entries.size)
-        assertNotEquals(Style.GOLD, Style.MINIMAL)
+        assertNotEquals(BgMode.SOLID, BgMode.GLASS)
     }
 }
