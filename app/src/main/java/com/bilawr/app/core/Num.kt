@@ -24,12 +24,13 @@ fun Number.formatDigits(arabic: Boolean): String {
 
 /** ساعة ودقيقة بصيغة 12 أو 24 وأرقام عربية أو لاتينية. */
 fun formatClock(hour: Int, minute: Int, use24: Boolean, arabicDigits: Boolean, withSeconds: Boolean = false, second: Int = 0): String {
-    val h = if (use24) hour else when {
+    val h24 = ((hour % 24) + 24) % 24
+    val h = if (use24) h24 else when {
         hour == 0 -> 12
         hour > 12 -> hour - 12
         else -> hour
     }
-    val base = if (use24) String.format("%02d:%02d", h, minute) else String.format("%d:%02d", h, minute)
+    val base = if (use24) String.format("%02d:%02d", h24, minute) else String.format("%d:%02d", h, minute)
     val withSec = if (withSeconds) "$base:${String.format("%02d", second)}" else base
     return if (arabicDigits) withSec.toArabicDigits() else withSec
 }
