@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- الهوية البصرية السورية — بلّور -->
+    <color name="ink">#07090A</color>
+    <color name="night">#04211A</color>
+    <color name="emerald">#0B6B4F</color>
+    <color name="gold">#D4AF6A</color>
+    <color name="ivory">#F4EEDC</color>
+    <color name="translucent_ink">#CC07090A</color>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">بلّور</string>
+    <string name="tagline">ودجتس بروح الشام</string>
+    <string name="credit">تنفيذ وتطوير: أمجد حبيب</string>
+
+    <string name="notif_channel_daily">تصميم اليوم</string>
+    <string name="notif_channel_daily_desc">اقتراح تصميم جديد مرة واحدة يومياً، ويمكن إيقافه بسهولة</string>
+    <string name="notif_channel_updates">تحديث الودجتس</string>
+    <string name="notif_channel_updates_desc">تحديث بيانات الودجتس على الشاشة</string>
+
+    <string name="widget_clock">ساعة بلّور</string>
+    <string name="widget_clock_desc">ساعة زجاجية عربية بأرقام وخطوط حرة</string>
+    <string name="widget_date">تاريخ بلّور</string>
+    <string name="widget_date_desc">تاريخ هجري وميلادي بخط حر</string>
+    <string name="widget_prayer">مواقيت الصلاة</string>
+    <string name="widget_prayer_desc">جدول الصلوات مع العدّاد للصلاة القادمة</string>
+    <string name="widget_weather">الطقس</string>
+    <string name="widget_weather_desc">درجة الحرارة والحالة الجوية زجاجياً</string>
+    <string name="widget_battery">البطارية</string>
+    <string name="widget_battery_desc">نسبة البطارية بتصميم زجاجي</string>
+    <string name="widget_quote">اقتباس اليوم</string>
+    <string name="widget_quote_desc">آية أو حديث أو حكمة تتبدل يومياً</string>
+    <string name="widget_dhikr">الأذكار</string>
+    <string name="widget_dhikr_desc">ذكر وعدّاد تسبيح من الودجت</string>
+    <string name="widget_occasion">مناسبات</string>
+    <string name="widget_occasion_desc">عدّ تنازلي لمناسباتك</string>
+
+    <string name="channel_updates">تحديث الودجتس</string>
+</resources>
