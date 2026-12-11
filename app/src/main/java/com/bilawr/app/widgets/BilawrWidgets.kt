@@ -6,13 +6,14 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
-import androidx.glance.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import com.bilawr.app.core.Catalog
 import com.bilawr.app.core.WidgetDesign
 import com.bilawr.app.core.WidgetType
@@ -139,11 +140,11 @@ abstract class BilawrGlanceWidget(val type: WidgetType) : GlanceAppWidget() {
 
     override val sizeMode = SizeMode.Responsive(
         setOf(
-            DpSize(110f, 110f),
-            DpSize(180f, 110f),
-            DpSize(180f, 180f),
-            DpSize(250f, 110f),
-            DpSize(250f, 180f)
+            DpSize(110.dp, 110.dp),
+            DpSize(180.dp, 110.dp),
+            DpSize(180.dp, 180.dp),
+            DpSize(250.dp, 110.dp),
+            DpSize(250.dp, 180.dp)
         )
     )
 
@@ -196,10 +197,10 @@ abstract class BaseWidgetReceiver : GlanceAppWidgetReceiver() {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
     }
 
-    override fun onDeleted(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         val store = WidgetStore(context)
         appWidgetIds.forEach { store.clear(it) }
-        super.onDeleted(context, appWidgetManager, appWidgetIds)
+        super.onDeleted(context, appWidgetIds)
     }
 }
 

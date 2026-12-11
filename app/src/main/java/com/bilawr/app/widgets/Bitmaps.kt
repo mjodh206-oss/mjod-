@@ -94,11 +94,11 @@ object Bitmaps {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
         val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = trackColor.toInt()
+            this.color = trackColor.toInt()
             style = Paint.Style.FILL
         }
         val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = color.toInt()
+            this.color = color.toInt()
             style = Paint.Style.FILL
         }
         val rect = RectF(0f, 0f, w.toFloat(), h.toFloat())
@@ -127,7 +127,7 @@ object Bitmaps {
             strokeCap = Paint.Cap.ROUND
             strokeWidth = stroke
         }
-        val fill = Paint(track).apply { color = color.toInt() }
+        val fill = Paint(track).apply { this.color = color.toInt() }
         canvas.drawArc(rect, 135f, 270f, false, track)
         canvas.drawArc(rect, 135f, 270f * percent.coerceIn(0, 100) / 100f, false, fill)
         cache.put(key, bmp)
