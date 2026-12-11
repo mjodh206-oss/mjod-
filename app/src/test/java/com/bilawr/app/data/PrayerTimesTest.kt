@@ -48,8 +48,9 @@ class PrayerTimesTest {
             Calendar.getInstance().get(Calendar.MINUTE)
         val (name, minutes, tomorrow) = PrayerCalculator.next(day, now)
         assertTrue("name=$name", name.isNotBlank())
-        assertTrue("minutes=$minutes", minutes in 0..24 * 60)
-        if (!tomorrow) assertTrue("next is ahead", minutes > 0)
+        // غداً يُعاد بـ +1440 دقيقة
+        assertTrue("minutes=$minutes tomorrow=$tomorrow", minutes in 0..48 * 60)
+        if (tomorrow) assertTrue("tomorrow offset", minutes > 1440)
     }
 
     @Test
