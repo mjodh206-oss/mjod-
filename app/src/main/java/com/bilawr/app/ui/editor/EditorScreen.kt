@@ -28,14 +28,15 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
@@ -45,35 +46,34 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.graphics.asAndroidBitmap
-import kotlinx.coroutines.launch
-import java.io.ByteArrayOutputStream
-import java.io.File
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bilawr.app.MainViewModel
 import com.bilawr.app.core.BgMode
-import com.bilawr.app.core.Fonts
-import com.bilawr.app.core.Style
 import com.bilawr.app.core.VariantContract
 import com.bilawr.app.core.WidgetDesign
-import com.bilawr.app.data.Settings
+import com.bilawr.app.core.WidgetType
 import com.bilawr.app.ui.preview.WidgetPreview
 import com.bilawr.app.ui.theme.BilawrColors
+import com.bilawr.app.ui.theme.Calligraphy
 import com.bilawr.app.ui.theme.calligraphyFontFamily
+import kotlinx.coroutines.launch
+import java.io.ByteArrayOutputStream
+import java.io.File
 
 private val PALETTE = listOf(
     BilawrColors.IvoryLong.toLong() to "عاجي",
@@ -86,15 +86,7 @@ private val PALETTE = listOf(
     0xFFFFB74DL to "كهرماني"
 )
 
-private val STYLE_OPTIONS = listOf(
-    Style.MINIMAL to "بسيط",
-    Style.GLASS to "زجاجي",
-    Style.GOLD to "ذهبي",
-    Style.NEON to "نيون",
-    Style.ARABESQUE to "أرابيسك"
-)
-
-private val FREE_FONTS = setOf(Fonts.TAHAMA, Fonts.AMIRI, Fonts.AREF, Fonts.REEM, Fonts.TAJAWAL)
+private val PRO_FONTS = setOf(Calligraphy.THULTH, Calligraphy.DIYWANI)
 
 /** محرر التصميم: معاينة حية + تحكم كامل + تراجع/إعادة. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -103,6 +95,7 @@ fun EditorScreen(vm: MainViewModel) {
     val draft by vm.editorDraft.collectAsState()
     val design = draft ?: return
     val settings by vm.settings.collectAsState()
+    val snackMsg by vm.snackbar.collectAsState()
     val context = LocalContext.current
 
     val scope = rememberCoroutineScope()
@@ -115,30 +108,30 @@ fun EditorScreen(vm: MainViewModel) {
         undoStack.add(design)
         if (undoStack.size > 60) undoStack.removeAt(0)
         redoStack.clear()
-        vm.updateEditor(transform(design))
+        vm.updateEditor(transform)
     }
 
     fun undo() {
         if (undoStack.isEmpty()) return
         val prev = undoStack.removeAt(undoStack.size - 1)
         redoStack.add(design)
-        vm.updateEditor(prev)
+        vm.updateEditor { prev }
     }
 
     fun redo() {
         if (redoStack.isEmpty()) return
         val next = redoStack.removeAt(redoStack.size - 1)
         undoStack.add(design)
-        vm.updateEditor(next)
+        vm.updateEditor { next }
     }
 
     fun gatePro(enabled: Boolean, action: () -> Unit) {
         if (enabled) action()
-        else vm.snack("هذه الميزة ضمن باقة برو ✦ متاحة للتجربة من صفحة برو")
+        else vm.snack("هذه الميزة ضمن باقة برو ✦ جرّبها من صفحة برو")
     }
 
-    LaunchedEffect(vm.snackbar) {
-        vm.snackbar?.let {
+    LaunchedEffect(snackMsg) {
+        snackMsg?.let {
             snackbarHostState.showSnackbar(it)
             vm.dismissSnack()
         }
@@ -227,7 +220,7 @@ fun EditorScreen(vm: MainViewModel) {
             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // ── المعاينة الحية ──
+            // ── المعاينة الحية (تُلتقط للمشاركة) ──
             item {
                 Box(
                     Modifier
@@ -272,40 +265,27 @@ fun EditorScreen(vm: MainViewModel) {
             }
 
             // ── النص الخاص ──
-            if (design.type in setOf("QUOTE", "DHIKR", "CLOCK", "DATE", "OCCASION")) {
+            val textTypes = setOf(WidgetType.QUOTE, WidgetType.DHIKR, WidgetType.CLOCK, WidgetType.OCCASION)
+            if (design.type in textTypes) {
                 item {
-                    SectionCard(title = design.type.let {
-                        when (it) {
-                            "QUOTE" -> "النص"
-                            "DHIKR" -> "ذكرك الخاص"
-                            "CLOCK" -> "العبارة فوق الساعة"
-                            "DATE" -> "التاريخ الخاص"
-                            else -> "المناسبة"
-                        }
+                    SectionCard(title = when (design.type) {
+                        WidgetType.QUOTE -> "النص"
+                        WidgetType.DHIKR -> "ذكرك الخاص"
+                        WidgetType.CLOCK -> "العبارة فوق الساعة"
+                        else -> "اسم المناسبة"
                     }) {
                         OutlinedTextField(
-                            value = when (design.type) {
-                                "QUOTE" -> design.customText ?: ""
-                                "DHIKR" -> design.customText ?: ""
-                                "DATE" -> design.customDate ?: ""
-                                "CLOCK" -> design.customText ?: ""
-                                else -> design.customDate ?: ""
-                            },
+                            value = design.customText ?: "",
                             onValueChange = { v ->
-                                update {
-                                    if (design.type == "DATE" || design.type == "OCCASION")
-                                        it.copy(customDate = v.ifBlank { null })
-                                    else it.copy(customText = v.ifBlank { null })
-                                }
+                                update { it.copy(customText = v.ifBlank { null }) }
                             },
                             modifier = Modifier.fillMaxWidth(),
                             placeholder = {
                                 Text(
                                     when (design.type) {
-                                        "QUOTE" -> "اكتب آية أو حكمة…"
-                                        "DHIKR" -> "ذكرك الخاص…"
-                                        "CLOCK" -> "مثال: وكل يوم يمر اقتربنا من الخير"
-                                        "DATE" -> "مثال: منهج البناء التربوي"
+                                        WidgetType.QUOTE -> "اكتب آية أو حكمة…"
+                                        WidgetType.DHIKR -> "ذكرك الخاص…"
+                                        WidgetType.CLOCK -> "مثال: وكل يوم يمر اقتربنا من الخير"
                                         else -> "اكتب اسم المناسبة…"
                                     },
                                     color = Color.White.copy(alpha = 0.35f)
@@ -328,10 +308,12 @@ fun EditorScreen(vm: MainViewModel) {
 
             // ── التنويع ──
             val variants = VariantContract(design.type)
-            item {
-                SectionCard(title = "الشكل (التنويع)") {
-                    ChipRow(variants.entries.toList()) { (key, label) ->
-                        Chip(label, design.variant == key) { update { it.copy(variant = key) } }
+            if (variants.isNotEmpty()) {
+                item {
+                    SectionCard(title = "الشكل (التنويع)") {
+                        ChipRow(variants) { (key, label) ->
+                            Chip(label, design.variant == key) { update { it.copy(variant = key) } }
+                        }
                     }
                 }
             }
@@ -340,15 +322,19 @@ fun EditorScreen(vm: MainViewModel) {
             item {
                 SectionCard(title = "الخط") {
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Fonts.entries.forEach { f ->
-                            val isPro = f !in FREE_FONTS
-                            val selected = design.font == f.id
+                        Calligraphy.entries.forEach { f ->
+                            val isPro = f in PRO_FONTS
+                            val selected = design.style == f
                             Column(
                                 Modifier
                                     .clip(RoundedCornerShape(14.dp))
                                     .background(if (selected) Color(BilawrColors.GoldLong).copy(alpha = 0.18f) else Color.White.copy(alpha = 0.05f))
-                                    .border(1.dp, if (selected) Color(BilawrColors.GoldLong) else if (isPro) Color(BilawrColors.GoldLong).copy(alpha = 0.4f) else Color.White.copy(alpha = 0.12f), RoundedCornerShape(14.dp))
-                                    .clickable { gatePro(!isPro || settings.pro) { update { it.copy(font = f.id) } } }
+                                    .border(
+                                        1.dp,
+                                        if (selected) Color(BilawrColors.GoldLong) else if (isPro) Color(BilawrColors.GoldLong).copy(alpha = 0.4f) else Color.White.copy(alpha = 0.12f),
+                                        RoundedCornerShape(14.dp)
+                                    )
+                                    .clickable { gatePro(!isPro || settings.pro) { update { it.copy(style = f) } } }
                                     .padding(horizontal = 12.dp, vertical = 6.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
@@ -359,23 +345,11 @@ fun EditorScreen(vm: MainViewModel) {
                                     color = if (selected) Color(BilawrColors.GoldLong) else Color(BilawrColors.IvoryLong)
                                 )
                                 Text(
-                                    f.label + if (isPro) " ✦" else "",
+                                    f.arabicLabel + if (isPro) " ✦" else "",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (selected) Color(BilawrColors.GoldLong) else Color.White.copy(alpha = 0.6f)
                                 )
                             }
-                        }
-                    }
-                }
-            }
-
-            // ── الأسلوب ──
-            item {
-                SectionCard(title = "الأسلوب") {
-                    ChipRow(STYLE_OPTIONS) { (style, label) ->
-                        val isPro = style == Style.GOLD
-                        Chip(label, design.style == style) {
-                            gatePro(!isPro || settings.pro) { update { it.copy(style = style) } }
                         }
                     }
                 }
@@ -408,20 +382,20 @@ fun EditorScreen(vm: MainViewModel) {
             // ── الخلفية ──
             item {
                 SectionCard(title = "الخلفية") {
-                    ChipRow(
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(
                             BgMode.GLASS to "زجاجي",
                             BgMode.SOLID to "ملون",
                             BgMode.PATTERN to "نقش",
                             BgMode.IMAGE to "صورة"
-                        )
-                    ) { (mode, label) ->
-                        val isPro = mode == BgMode.PATTERN
-                        Chip(label, design.bgMode == mode) {
-                            when {
-                                isPro -> gatePro(settings.pro) { update { it.copy(bgMode = mode) } }
-                                mode == BgMode.IMAGE -> imagePicker.launch(arrayOf("image/*"))
-                                else -> update { it.copy(bgMode = mode) }
+                        ).forEach { (mode, label) ->
+                            val isPro = mode == BgMode.PATTERN
+                            Chip(label, design.bgMode == mode) {
+                                when {
+                                    isPro -> gatePro(settings.pro) { update { it.copy(bgMode = mode) } }
+                                    mode == BgMode.IMAGE -> imagePicker.launch(arrayOf("image/*"))
+                                    else -> update { it.copy(bgMode = mode) }
+                                }
                             }
                         }
                     }
@@ -447,8 +421,8 @@ fun EditorScreen(vm: MainViewModel) {
             // ── الشكل الهندسي ──
             item {
                 SectionCard(title = "الزوايا والاستدارة") {
-                    SliderRow("استدارة الحواف", design.cornerRadius.toFloat(), 0f, 44f) { v ->
-                        update { it.copy(cornerRadius = v.toInt()) }
+                    SliderRow("استدارة الحواف", design.cornerRadius, 0f, 44f) { v ->
+                        update { it.copy(cornerRadius = v) }
                     }
                     SwitchRow("دائرة كاملة", design.circle) { update { it.copy(circle = it.circle.not()) } }
                 }
@@ -460,8 +434,8 @@ fun EditorScreen(vm: MainViewModel) {
                     SliderRow("حجم الخط", design.fontScale, 0.75f, 1.5f) { v -> update { it.copy(fontScale = v) } }
                     SwitchRow("عريض", design.bold) { update { it.copy(bold = it.bold.not()) } }
                     SliderRow("تباعد الأحرف", design.letterSpacing, -0.04f, 0.14f) { v -> update { it.copy(letterSpacing = v) } }
-                    SliderRow("كشيدة (تمديد)", design.kashida, 0f, 1f, pro = !settings.pro) { v ->
-                        gatePro(settings.pro) { update { it.copy(kashida = v) } }
+                    SwitchRow("كشيدة (تمديد الحروف) ✦", design.kashida, pro = !settings.pro) {
+                        gatePro(settings.pro) { update { it.copy(kashida = it.kashida.not()) } }
                     }
                 }
             }
@@ -470,8 +444,8 @@ fun EditorScreen(vm: MainViewModel) {
             item {
                 SectionCard(title = "المؤثرات") {
                     SwitchRow("ظل", design.shadow) { update { it.copy(shadow = it.shadow.not()) } }
-                    SwitchRow("توهج الحدود ✦", design.borderGlow, pro = !settings.pro) {
-                        gatePro(settings.pro) { update { it.copy(borderGlow = it.borderGlow.not()) } }
+                    SliderRow("توهج الحدود ✦", design.borderGlow, 0f, 1f, pro = !settings.pro) { v ->
+                        gatePro(settings.pro) { update { it.copy(borderGlow = v) } }
                     }
                 }
             }
@@ -480,20 +454,20 @@ fun EditorScreen(vm: MainViewModel) {
             item {
                 SectionCard(title = "عناصر معروضة") {
                     when (design.type) {
-                        "CLOCK" -> {
+                        WidgetType.CLOCK -> {
+                            SwitchRow("ساعة عقربانية", design.analog) { update { it.copy(analog = it.analog.not()) } }
                             SwitchRow("إظهار الثواني", design.showSeconds) { update { it.copy(showSeconds = it.showSeconds.not()) } }
                             SwitchRow("تدوير الوجه كل دقيقة", design.autoRotate) { update { it.copy(autoRotate = it.autoRotate.not()) } }
                         }
-                        "DATE" -> {
+                        WidgetType.DATE -> {
                             SwitchRow("التاريخ الهجري", design.showHijri) { update { it.copy(showHijri = it.showHijri.not()) } }
                             SwitchRow("التاريخ الميلادي", design.showGregorian) { update { it.copy(showGregorian = it.showGregorian.not()) } }
                             SwitchRow("اليوم", design.showWeekday) { update { it.copy(showWeekday = it.showWeekday.not()) } }
                         }
-                        "WEATHER" -> SwitchRow("إظهار المدينة", design.showCity) { update { it.copy(showCity = it.showCity.not()) } }
-                        "PRAYER" -> SwitchRow("إظهار الهجري", design.showHijri) { update { it.copy(showHijri = it.showHijri.not()) } }
-                    }
-                    if (design.type == "QUOTE") {
-                        SwitchRow("إظهار المصدر", design.showGregorian) { update { it.copy(showGregorian = it.showGregorian.not()) } }
+                        WidgetType.WEATHER -> SwitchRow("إظهار المدينة", design.showCity) { update { it.copy(showCity = it.showCity.not()) } }
+                        WidgetType.PRAYER -> SwitchRow("إظهار الهجري", design.showHijri) { update { it.copy(showHijri = it.showHijri.not()) } }
+                        WidgetType.QUOTE -> SwitchRow("إظهار المصدر", design.showGregorian) { update { it.copy(showGregorian = it.showGregorian.not()) } }
+                        else -> {}
                     }
                     SwitchRow("وجهان (اقلب بالنقر)", design.faceB) { update { it.copy(faceB = it.faceB.not()) } }
                 }
@@ -584,7 +558,7 @@ private fun SliderRow(label: String, value: Float, min: Float, max: Float, pro: 
             value = value,
             onValueChange = onChange,
             valueRange = min..max,
-            colors = androidx.compose.material3.SliderDefaults.colors(
+            colors = SliderDefaults.colors(
                 thumbColor = Color(BilawrColors.GoldLong),
                 activeTrackColor = Color(BilawrColors.GoldLong),
                 inactiveTrackColor = Color.White.copy(alpha = 0.15f)

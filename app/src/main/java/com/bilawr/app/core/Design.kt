@@ -169,3 +169,24 @@ data class WidgetDesign(
         }.getOrNull()
     }
 }
+
+/** تنويعات العرض لكل نوع: (المفتاح، الاسم العربي). */
+fun VariantContract(type: WidgetType): List<Pair<String, String>> = when (type) {
+    WidgetType.PRAYER -> listOf(
+        "table" to "جدول", "next" to "القادمة", "progress" to "شريط", "dual" to "مزدوج"
+    )
+    WidgetType.WEATHER -> listOf("now" to "الآن", "fiveday" to "خمسة أيام")
+    WidgetType.QUOTE -> listOf(
+        "ayah" to "آية", "hadith" to "حديث", "hikma" to "حكمة", "syrian" to "شامي"
+    )
+    WidgetType.DHIKR -> listOf("morning" to "صباح", "evening" to "مساء", "counter" to "عدّاد")
+    WidgetType.OCCASION -> listOf(
+        "ramadan" to "رمضان", "eid-fitr" to "عيد الفطر", "eid-adha" to "عيد الأضحى",
+        "new-year" to "رأس السنة", "milad" to "المولد", "custom" to "مخصص"
+    )
+    WidgetType.BATTERY -> listOf("ring" to "حلقة", "bar" to "شريط", "digital" to "رقمي")
+    WidgetType.DATE -> listOf("main" to "رئيسي", "strip" to "شريط")
+    WidgetType.SHORTCUT -> listOf("main" to "رئيسي", "row" to "صف")
+    WidgetType.CLOCK -> emptyList() // التنويع عبر analog
+}
+
