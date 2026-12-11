@@ -11,6 +11,10 @@ class BilawrApp : Application() {
     override fun onCreate() {
         super.onCreate()
         createChannels()
+        runCatching {
+            com.bilawr.app.widgets.WidgetTicker.scheduleNext(this)
+            com.bilawr.app.data.UpdateWorker.schedule(this)
+        }
     }
 
     private fun createChannels() {

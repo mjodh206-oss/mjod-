@@ -213,3 +213,19 @@ class DhikrWidgetReceiver : BaseWidgetReceiver() { override val type = WidgetTyp
 class BatteryWidgetReceiver : BaseWidgetReceiver() { override val type = WidgetType.BATTERY }
 class OccasionWidgetReceiver : BaseWidgetReceiver() { override val type = WidgetType.OCCASION }
 class ShortcutWidgetReceiver : BaseWidgetReceiver() { override val type = WidgetType.SHORTCUT }
+
+// ── مساعدات تحديث شامل ──
+
+/** تحديث كل واجهات الطقس. */
+suspend fun Context.updateAllWeatherWidgets() {
+    WeatherGlanceWidget().updateAll(this)
+}
+
+/** تحديث كل الواجهات (بعد الإقلاع أو تشغيل الشاشة). */
+suspend fun Context.updateAllGlanceWidgets() {
+    listOf(
+        ClockGlanceWidget(), DateGlanceWidget(), PrayerGlanceWidget(),
+        WeatherGlanceWidget(), QuoteGlanceWidget(), DhikrGlanceWidget(),
+        BatteryGlanceWidget(), OccasionGlanceWidget(), ShortcutGlanceWidget()
+    ).forEach { it.updateAll(this) }
+}

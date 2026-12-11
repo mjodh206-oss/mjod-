@@ -1,159 +1,198 @@
 package com.bilawr.app
 
-import android.app.Application
+import android.app.AlarmManager
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.bilawr.app.core.Catalog
 import com.bilawr.app.core.WidgetDesign
-import com.bilawr.app.data.DesignsRepo
 import com.bilawr.app.data.Settings
 import com.bilawr.app.data.SettingsRepo
+import com.bilawr.app.data.DesignsRepo
+import com.bilawr.app.data.WeatherRepo
 import com.bilawr.app.data.WidgetStore
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.stateIn
+import com.bilawr.app.widgets.WidgetPinner
+import com.bilawr.app.widgets.updateAllWeatherWidgets
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-/** شاشات التنقّل. */
-sealed class Screen {
-    data object Splash : Screen()
-    data object Onboarding : Screen()
-    data object Home : Screen()
-    data class Editor(val design: WidgetDesign) : Screen()
-    data object Settings : Screen()
-    data object Pro : Screen()
-    data object About : Screen()
-    data object Help : Screen()
-    data object Privacy : Screen()
+sealed interface Screen {
+    data object Home : Screen
+    data object Editor : Screen
+    data object Settings : Screen
+    data object Pro : Screen
+    data object About : Screen
+    data object Help : Screen
 }
 
-/** حالة التطبيق المركزية. */
+enum class SplashStart { FULL, SHORT }
+
+/** الحالة المركزية للتطبيق: التنقل، المحرر، الإعدادات، الرسائل. */
 class MainViewModel(app: Application) : AndroidViewModel(app) {
 
-    val settingsRepo = SettingsRepo(app)
+    private val settingsRepo = SettingsRepo(app)
+    private val widgetStore = WidgetStore(app)
+
+    val settings: StateFlow<Settings> = settingsRepo.settings.stateIn(
+        viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, Settings()
+    )
     val designsRepo = DesignsRepo(app)
 
-    val settings = settingsRepo.settings.stateIn(
-        viewModelScope, SharingStarted.Eagerly, Settings()
-    )
+    private val _start = MutableStateFlow(SplashStart.FULL)
+    val start: StateFlow<SplashStart> = _start
 
-    var screen by mutableStateOf<Screen>(Screen.Splash)
-        private set
+    private val _screen = MutableStateFlow<Screen>(Screen.Home)
+    val screen: StateFlow<Screen> = _screen
 
-    var snackbar by mutableStateOf<String?>(null)
-        private set
+    private val _onboardingDone = MutableStateFlow(true)
+    val onboardingDone: StateFlow<Boolean> = _onboardingDone
 
-    var pendingPin by mutableStateOf<WidgetDesign?>(null)
-        private set
+    private val _snackbar = MutableStateFlow<String?>(null)
+    val snackbar: StateFlow<String?> = _snackbar
 
-    fun showSnack(message: String) {
-        snackbar = message
-    }
+    private val _editorDraft = MutableStateFlow<WidgetDesign?>(null)
+    val editorDraft: StateFlow<WidgetDesign?> = _editorDraft
 
-    fun dismissSnack() {
-        snackbar = null
-    }
+    private var handledIntent = false
 
-    /** الانتقال بعد الافتتاحية. */
-    fun splashFinished() {
+    init {
         viewModelScope.launch {
-            val s = settingsRepo.current()
-            settingsRepo.update { it.copy(splashSeen = true) }
-            screen = if (!s.onboarded) Screen.Onboarding else Screen.Home
+            val s = settingsRepo.settings.first()
+            _start.value = if (s.splashShort) SplashStart.SHORT else SplashStart.FULL
+            _onboardingDone.value = s.onboarded
+        }
+        // تحديث الطقس والواجهات عند الإقلاع
+        viewModelScope.launch {
+            runCatching {
+                val s = settingsRepo.settings.first()
+                WeatherRepo.refresh(get(), s)
+                updateAllWeatherWidgets(get())
+            }
         }
     }
 
-    fun completeOnboarding() {
-        viewModelScope.launch {
-            settingsRepo.update { it.copy(onboarded = true) }
-            screen = Screen.Home
-        }
-    }
-
-    fun openEditor(design: WidgetDesign) {
-        screen = Screen.Editor(design)
-    }
-
-    fun goHome() {
-        screen = Screen.Home
+    /** روابط التصميم: bilawr://design?d=id أو https://bilawr.app/d?d=id */
+    fun handleIntent(intent: Intent?) {
+        if (handledIntent) return
+        val data = intent?.data ?: return
+        val id = data.getQueryParameter("d") ?: return
+        handledIntent = true
+        val design = Catalog.by(id) ?: return
+        _editorDraft.value = design
+        _screen.value = Screen.Editor
     }
 
     fun open(screen: Screen) {
-        this.screen = screen
+        _screen.value = screen
     }
 
-    fun back() {
-        screen = when (screen) {
-            is Screen.Editor, is Screen.Settings, is Screen.Pro, is Screen.About,
-            is Screen.Help, is Screen.Privacy -> Screen.Home
-            else -> Screen.Home
-        }
+    fun openEditor(design: WidgetDesign) {
+        _editorDraft.value = design
+        _screen.value = Screen.Editor
     }
 
-    fun saveDesign(design: WidgetDesign) {
-        viewModelScope.launch {
-            designsRepo.save(design)
-            designsRepo.bumpUsage(design.id)
-            showSnack("حُفظ التصميم «${design.name}»")
-        }
+    fun updateEditor(transform: (WidgetDesign) -> WidgetDesign) {
+        val current = _editorDraft.value ?: return
+        _editorDraft.value = transform(current)
     }
 
-    fun deleteDesign(id: String) {
-        viewModelScope.launch { designsRepo.delete(id) }
+    fun saveCurrentDesign() {
+        val draft = _editorDraft.value ?: return
+        designsRepo.save(draft)
+        snack("حُفظ التصميم في «مصمّماتي» ♥")
     }
 
     fun toggleFavorite(id: String) {
-        viewModelScope.launch { designsRepo.toggleFavorite(id) }
+        designsRepo.toggleFavorite(id)
     }
 
-    fun copyDesign(design: WidgetDesign): WidgetDesign {
-        val copy = design.copy(
-            id = "u${System.currentTimeMillis()}",
-            name = "${design.name} — نسخة",
-            userDesign = true,
-            createdAt = System.currentTimeMillis(),
-            pro = design.pro && false
+    fun pinToHome(design: WidgetDesign) {
+        if (design.pro && !settings.value.pro) {
+            snack("هذا التصميم من باقة برو — جرّبه من صفحة برو أولاً")
+            _screen.value = Screen.Pro
+            return
+        }
+        val ctx: Context = get()
+        val pi = android.app.PendingIntent.getActivity(
+            ctx, 0,
+            Intent(ctx, MainActivity::class.java),
+            android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT
         )
-        viewModelScope.launch { designsRepo.save(copy) }
-        return copy
-    }
-
-    /** إضافة ودجت للشاشة (مع وصفة بانتظار الربط). */
-    fun pinToHome(design: WidgetDesign): Boolean {
-        val app = getApplication<Application>()
-        val ok = com.bilawr.app.widgets.WidgetPinner.pin(app, design.type, design)
-        if (ok) {
-            pendingPin = design
-            viewModelScope.launch { designsRepo.bumpUsage(design.id) }
-            showSnack("اضغط مطولاً على الشاشة واختر «الودجتس» لإتمام الإضافة")
-        } else {
-            showSnack("جهازك لا يدعم الإضافة المباشرة — أضف الودجت يدوياً من قائمة الودجتس")
+        WidgetPinner.requestPinAppWidget(ctx, design, pi) {
+            snack("أضِف الودجت من قائمة الودجتس — ابحث عن بلّور")
         }
-        return ok
     }
 
-    /** روابط مشاركة التصميم: bilawr://design/<id> */
-    fun handleIntent(intent: Intent) {
-        val designId = intent.data?.lastPathSegment
-            ?: intent.getStringExtra("open_design")
-        if (designId != null) {
-            val design = Catalog.get(designId)
-                ?: run {
-                    var found: WidgetDesign? = null
-                    viewModelScope.launch {
-                        designsRepo.designs.collect { list ->
-                            if (found == null) list.firstOrNull { it.id == designId }?.let {
-                                found = it
-                                screen = Screen.Editor(it)
-                            }
-                        }
-                    }
-                    null
+    fun updateSettings(transform: (Settings) -> Settings) {
+        viewModelScope.launch {
+            settingsRepo.update(transform(settings.value))
+        }
+    }
+
+    fun buyPro() {
+        updateSettings { it.copy(pro = true) }
+        snack("✦ تم تفعيل برو تجريبي — كل المزايا مفتوحة")
+    }
+
+    fun buyProToggle(enabled: Boolean) {
+        updateSettings { it.copy(pro = enabled) }
+        if (!enabled) snack("أُلغي التفعيل التجريبي")
+    }
+
+    fun completeOnboarding() {
+        _onboardingDone.value = true
+        updateSettings { it.copy(onboarded = true) }
+    }
+
+    fun setAltIcon(id: String) {
+        updateSettings { it.copy(altIcon = id) }
+        val ctx: Context = get()
+        val aliases = mapOf(
+            "default" to "com.bilawr.app.launcher.DefaultIcon",
+            "gold" to "com.bilawr.app.launcher.GoldIcon",
+            "emerald" to "com.bilawr.app.launcher.EmeraldIcon",
+            "black" to "com.bilawr.app.launcher.BlackIcon"
+        )
+        aliases.forEach { (key, component) ->
+            val state = if (key == id) {
+                android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            } else {
+                android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            }
+            runCatching {
+                ctx.packageManager.setComponentEnabledSetting(
+                    ComponentName(ctx, component), state,
+                    android.content.pm.PackageManager.DONT_KILL_APP
+                )
+            }
+        }
+        snack("غيّرت أيقونة التطبيق ✦")
+    }
+
+    fun applyExactAlarmPref() {
+        if (Build.VERSION.SDK_INT >= 31) {
+            val am = get().getSystemService(AlarmManager::class.java)
+            if (settings.value.exactAlarms && am != null && !am.canScheduleExactAlarms()) {
+                runCatching {
+                    get().startActivity(
+                        Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
                 }
-            if (design != null) screen = Screen.Editor(design)
+            }
         }
+    }
+
+    fun snack(message: String) {
+        _snackbar.value = message
+    }
+
+    fun dismissSnack() {
+        _snackbar.value = null
     }
 }

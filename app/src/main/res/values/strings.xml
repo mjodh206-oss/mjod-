@@ -27,4 +27,13 @@
     <string name="widget_occasion_desc">عدّ تنازلي لمناسباتك</string>
 
     <string name="channel_updates">تحديث الودجتس</string>
+    <string name="widget_desc_clock">ساعة زجاجية بروح الشام</string>
+    <string name="widget_desc_date">تاريخ ميلادي وهجري زجاجي</string>
+    <string name="widget_desc_prayer">مواقيت الصلاة مع الصلاة القادمة</string>
+    <string name="widget_desc_weather">الطقس الحالي وخمسة أيام</string>
+    <string name="widget_desc_quote">آيات وحكم ومواقف شامية</string>
+    <string name="widget_desc_dhikr">أذكار الصباح والمساء وعدّاد</string>
+    <string name="widget_desc_battery">حالة البطارية زجاجية</string>
+    <string name="widget_desc_occasion">المناسبات الإسلامية والتقويم</string>
+    <string name="widget_desc_shortcut">اختصارات سريعة بروح دمشق</string>
 </resources>

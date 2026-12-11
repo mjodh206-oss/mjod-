@@ -145,6 +145,7 @@ fun EditorScreen(vm: MainViewModel) {
 
     Scaffold(
         containerColor = Color.Transparent,
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
                 title = { Text(design.name, color = Color(BilawrColors.IvoryLong), style = MaterialTheme.typography.titleMedium) },
