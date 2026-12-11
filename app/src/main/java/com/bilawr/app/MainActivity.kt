@@ -66,6 +66,9 @@ private fun AppRoot(vm: MainViewModel) {
     val start by vm.start.collectAsState()
     val screen by vm.screen.collectAsState()
     val onboarded by vm.onboardingDone.collectAsState()
+    val splashSettings by vm.settings.collectAsState()
+    val splashHaptic = splashSettings.splashHaptic
+    val splashSound = splashSettings.splashSound
 
     var showingSplash by remember { mutableStateOf(true) }
 
@@ -83,7 +86,10 @@ private fun AppRoot(vm: MainViewModel) {
     ) { splash ->
         if (splash) {
             SplashScreen(
-                short = start == SplashStart.SHORT,
+                full = start != SplashStart.SHORT,
+                haptic = splashHaptic,
+                sound = splashSound,
+                onFinished = { showingSplash = false },
                 onSkip = { showingSplash = false }
             )
         } else {

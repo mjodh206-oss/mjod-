@@ -360,8 +360,8 @@ fun EditorScreen(vm: MainViewModel) {
                 SectionCard(title = "لون النص") {
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PALETTE.forEach { (color, label) ->
-                            ColorDot(Color(color), design.fg == color.toULong(), label) {
-                                update { it.copy(fg = color.toULong()) }
+                            ColorDot(Color(color), design.fg == color, label) {
+                                update { it.copy(fg = color) }
                             }
                         }
                     }
@@ -371,8 +371,8 @@ fun EditorScreen(vm: MainViewModel) {
                 SectionCard(title = "لون التمييز") {
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PALETTE.forEach { (color, label) ->
-                            ColorDot(Color(color), design.accent == color.toULong(), label) {
-                                update { it.copy(accent = color.toULong()) }
+                            ColorDot(Color(color), design.accent == color, label) {
+                                update { it.copy(accent = color) }
                             }
                         }
                     }

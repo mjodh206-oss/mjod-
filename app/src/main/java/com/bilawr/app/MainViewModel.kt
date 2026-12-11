@@ -73,8 +73,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             runCatching {
                 val s = settingsRepo.settings.first()
-                WeatherRepo.refresh(get(), Cities.byId(s.cityId))
-                updateAllWeatherWidgets(get())
+                val app = getApplication<Application>()
+                WeatherRepo.refresh(app, Cities.byId(s.cityId))
+                app.updateAllWeatherWidgets()
             }
         }
     }
@@ -124,13 +125,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _screen.value = Screen.Pro
             return
         }
-        val ok = WidgetPinner.pin(get(), design.type, design)
+        val ok = WidgetPinner.pin(getApplication<Application>(), design.type, design)
         if (!ok) snack("تعذّرت الإضافة التلقائية — ابحث عن بلّور في قائمة الودجتس وأضِفه يدوياً")
     }
 
     fun updateSettings(transform: (Settings) -> Settings) {
         viewModelScope.launch {
-            settingsRepo.update(transform(settings.value))
+            settingsRepo.update(transform)
         }
     }
 
@@ -151,7 +152,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setAltIcon(id: String) {
         updateSettings { it.copy(altIcon = id) }
-        val ctx: Context = get()
+        val ctx: Context = getApplication<Application>()
         val aliases = mapOf(
             "default" to "com.bilawr.app.launcher.DefaultIcon",
             "gold" to "com.bilawr.app.launcher.GoldIcon",

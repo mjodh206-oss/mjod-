@@ -20,6 +20,7 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.layout.height
+import androidx.compose.ui.unit.dp
 import com.bilawr.app.MainActivity
 import com.bilawr.app.core.WidgetDesign
 import android.util.LruCache

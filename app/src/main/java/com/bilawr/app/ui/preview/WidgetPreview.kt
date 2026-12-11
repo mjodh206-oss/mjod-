@@ -723,4 +723,3 @@ private fun readBattery(context: android.content.Context): Int {
         if (level >= 0) level * 100 / scale else 100
     }.getOrDefault(100)
     }
-}

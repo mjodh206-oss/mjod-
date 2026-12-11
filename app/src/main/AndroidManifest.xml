@@ -159,6 +159,9 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/shortcut"/>
         </receiver>
 
+        <!-- نبضة الدقيقة -->
+        <receiver android:name=".widgets.TickReceiver" android:exported="false"/>
+
         <!-- الإقلاع وتشغيل الشاشة -->
         <receiver
             android:name=".widgets.BootReceiver"

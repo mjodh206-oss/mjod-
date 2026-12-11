@@ -101,8 +101,9 @@ fun HomeScreen(vm: MainViewModel) {
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
-    LaunchedEffect(vm.snackbar) {
-        vm.snackbar?.let {
+    val snackMsg by vm.snackbar.collectAsState()
+    LaunchedEffect(snackMsg) {
+        snackMsg?.let {
             snackbarHostState.showSnackbar(it)
             vm.dismissSnack()
         }
