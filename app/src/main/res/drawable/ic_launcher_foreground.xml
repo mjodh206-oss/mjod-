@@ -30,7 +30,7 @@
         android:pathData="M41,45 A17,17 0 0,1 63,40"
         android:strokeColor="#59FFFFFF"
         android:strokeWidth="2.2"
-        android:strokeLinecap="round"
+        android:strokeLineCap="round"
         android:fillColor="#00000000"/>
 
     <!-- حرف «ب» بخط الثلث (تطوّل أنيق) بلون عاجي -->
@@ -38,7 +38,7 @@
         android:pathData="M39,50 C40,58.5 46,63.5 54,63.5 C62,63.5 68,58.5 69,50"
         android:strokeColor="#F4EEDC"
         android:strokeWidth="3.2"
-        android:strokeLinecap="round"
+        android:strokeLineCap="round"
         android:fillColor="#00000000"/>
     <path
         android:pathData="M51.8,69 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0"

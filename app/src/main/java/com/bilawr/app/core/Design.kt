@@ -63,6 +63,12 @@ data class WidgetDesign(
     val showCity: Boolean = true,
     val autoRotate: Boolean = true,
     val faceB: Boolean = false,
+    /** نمط العرض داخل النوع (مثل: next / progress / table للصلاة). */
+    val variant: String = "main",
+    /** نص إضافي يكتبه المستخدم (اقتباس خاص، عنوان مناسبة). */
+    val customText: String? = null,
+    /** تاريخ مناسبة مخصّص (ميلادي، بالمللي ثانية). */
+    val customDate: Long = 0L,
     val createdAt: Long = 0L,
     val userDesign: Boolean = false
 ) {
@@ -115,6 +121,9 @@ data class WidgetDesign(
         put("showCity", showCity)
         put("autoRotate", autoRotate)
         put("faceB", faceB)
+        put("variant", variant)
+        if (customText != null) put("customText", customText)
+        if (customDate != 0L) put("customDate", customDate)
         put("createdAt", createdAt)
         put("userDesign", userDesign)
     }.toString()
@@ -150,6 +159,9 @@ data class WidgetDesign(
                 showCity = o.optBoolean("showCity", true),
                 autoRotate = o.optBoolean("autoRotate", true),
                 faceB = o.optBoolean("faceB", false),
+                variant = o.optString("variant", "main"),
+                customText = if (o.has("customText")) o.optString("customText", null) else null,
+                customDate = o.optLong("customDate", 0L),
                 createdAt = o.optLong("createdAt", 0L),
                 userDesign = o.optBoolean("userDesign", false)
             )
