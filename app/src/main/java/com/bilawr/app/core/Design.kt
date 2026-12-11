@@ -151,7 +151,7 @@ data class WidgetDesign(
                 cornerRadius = o.optDouble("cornerRadius", 26.0).toFloat(),
                 circle = o.optBoolean("circle", false),
                 bgMode = BgMode.valueOf(o.optString("bgMode", BgMode.GLASS.name)),
-                bgImageUri = if (o.has("bgImageUri")) o.optString("bgImageUri", null) else null,
+                bgImageUri = if (o.has("bgImageUri")) o.optString("bgImageUri") else null,
                 showSeconds = o.optBoolean("showSeconds", false),
                 showHijri = o.optBoolean("showHijri", true),
                 showGregorian = o.optBoolean("showGregorian", true),
@@ -160,7 +160,7 @@ data class WidgetDesign(
                 autoRotate = o.optBoolean("autoRotate", true),
                 faceB = o.optBoolean("faceB", false),
                 variant = o.optString("variant", "main"),
-                customText = if (o.has("customText")) o.optString("customText", null) else null,
+                customText = if (o.has("customText")) o.optString("customText") else null,
                 customDate = o.optLong("customDate", 0L),
                 createdAt = o.optLong("createdAt", 0L),
                 userDesign = o.optBoolean("userDesign", false)

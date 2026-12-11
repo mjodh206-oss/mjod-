@@ -432,7 +432,7 @@ private fun WeatherBlock(
     }
 
     if (design.variant == "fiveday") {
-        Column(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly) {
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceEvenly) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "${tempOf(weather.temp).toArabicDigits()}$unit · ${WeatherCodes.info(weather.code, weather.isDay).label}",
@@ -579,7 +579,7 @@ private fun BatteryBlock(design: WidgetDesign, percent: Int, k: Float) {
     val pctText = if (pct == 100) "١٠٠٪" else "${pct.toArabicDigits()}٪"
 
     when (design.variant) {
-        "bar" -> Column(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center) {
+        "bar" -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("البطارية", color = fg, fontSize = (11f * k).sp, fontFamily = font, fontWeight = FontWeight.Medium)
                 Text(pctText, color = color, fontSize = (13f * k * design.fontScale).sp, fontFamily = font, fontWeight = FontWeight.Bold)

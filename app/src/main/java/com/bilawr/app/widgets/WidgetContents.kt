@@ -137,7 +137,6 @@ private fun DateBody(design: WidgetDesign, snap: Snapshot, settings: Settings) {
     if (design.variant == "strip") {
         Row(
             modifier = GlanceModifier.fillMaxSize().padding(horizontal = 8.dp),
-            horizontalArrangement = androidx.glance.layout.Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.Vertical.CenterVertically
         ) {
             GText(WEEK_DAYS[now.get(java.util.Calendar.DAY_OF_WEEK) - 1], design, 11f, design.accent, maxLines = 1, maxWidthDp = 60f)
@@ -227,46 +226,63 @@ private fun PrayerBody(design: WidgetDesign, snap: Snapshot, settings: Settings)
                 design, 10f, design.fg, maxLines = 1
             )
         }
-        "dual" -> Row(
-            modifier = GlanceModifier.fillMaxSize().padding(horizontal = 8.dp),
-            horizontalArrangement = androidx.glance.layout.Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.Vertical.CenterVertically
-        ) {
-            Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
-                GText("الشروق", design, 11f, design.accent, maxLines = 1, maxWidthDp = 70f)
+        "dual" -> {
+            val cellW = (LocalSize.current.width.value - 16f) / 2f
+            Row(
+                modifier = GlanceModifier.fillMaxSize().padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.Vertical.CenterVertically
+            ) {
+            Column(modifier = GlanceModifier.width(cellW.dp), horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
+                GText("الشروق", design, 11f, design.accent, maxLines = 1, maxWidthDp = cellW - 6f)
                 GText(
                     timeStr(settings, times.sunrise / 60, times.sunrise % 60),
                     design, 20f * design.fontScale, design.fg, maxLines = 1, maxWidthDp = 80f
                 )
             }
-            Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
-                GText(if (tomorrow) "الفجر غداً" else nextName, design, 11f, design.accent, maxLines = 1, maxWidthDp = 70f)
+            Column(modifier = GlanceModifier.width(cellW.dp), horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
+                GText(if (tomorrow) "الفجر غداً" else nextName, design, 11f, design.accent, maxLines = 1, maxWidthDp = cellW - 6f)
                 GText(
                     timeStr(settings, nextMin / 60, nextMin % 60),
-                    design, 20f * design.fontScale, design.fg, maxLines = 1, maxWidthDp = 80f
+                    design, 20f * design.fontScale, design.fg, maxLines = 1, maxWidthDp = cellW - 6f
                 )
             }
+            }
         }
-        else -> Row(
-            modifier = GlanceModifier.fillMaxSize().padding(horizontal = 6.dp),
-            horizontalArrangement = androidx.glance.layout.Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.Vertical.CenterVertically
-        ) {
+        else -> {
+            val sz = LocalSize.current
+            if (sz.width.value < 150f) {
+                // عرض صغير: الصلاة القادمة فقط
+                Column(
+                    modifier = GlanceModifier.fillMaxSize().padding(horizontal = 8.dp),
+                    horizontalAlignment = Alignment.Horizontal.CenterHorizontally,
+                    verticalAlignment = Alignment.Vertical.CenterVertically
+                ) {
+                    GText(nextName, design, 24f * design.fontScale, design.fg, maxLines = 1)
+                    GText(timeStr(settings, nextMin / 60, nextMin % 60), design, 16f, design.accent, maxLines = 1)
+                }
+            } else {
+            val cellW = (sz.width.value - 12f) / 5f
+            Row(
+                modifier = GlanceModifier.fillMaxSize().padding(horizontal = 6.dp),
+                verticalAlignment = Alignment.Vertical.CenterVertically
+            ) {
             val mins = listOf(times.fajr, times.dhuhr, times.asr, times.maghrib, times.isha)
             PrayerTimes.PRAYER_NAMES.forEachIndexed { i, name ->
                 val isNext = name == nextName && !tomorrow
-                Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
+                Column(modifier = GlanceModifier.width(cellW.dp), horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
                     GText(
                         name, design, 10f,
                         if (isNext) design.accent else design.fg,
-                        maxLines = 1, maxWidthDp = 46f
+                        maxLines = 1, maxWidthDp = cellW - 4f
                     )
                     GText(
                         timeStr(settings, mins[i] / 60, mins[i] % 60), design, 11.5f,
                         if (isNext) design.accent else design.fg,
-                        maxLines = 1, maxWidthDp = 52f
+                        maxLines = 1, maxWidthDp = cellW - 4f
                     )
                 }
+            }
+            }
             }
         }
     }
@@ -295,29 +311,31 @@ private fun WeatherBody(design: WidgetDesign, snap: Snapshot, settings: Settings
     if (design.variant == "fiveday") {
         Column(
             modifier = GlanceModifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 8.dp),
-            verticalArrangement = androidx.glance.layout.Arrangement.SpaceEvenly
+            verticalAlignment = Alignment.Vertical.CenterVertically,
+            horizontalAlignment = Alignment.Horizontal.CenterHorizontally
         ) {
+            val headW = LocalSize.current.width.value - 16f
             Row(
                 modifier = GlanceModifier.fillMaxWidth(),
-                horizontalArrangement = androidx.glance.layout.Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Vertical.CenterVertically
             ) {
                 GText(
                     "${digits(t(weather.temp), settings)}° · ${WeatherCodes.info(weather.code, weather.isDay).label}",
-                    design, 12f, design.fg, maxLines = 1, maxWidthDp = 150f
+                    design, 12f, design.fg, maxLines = 1, maxWidthDp = headW * 0.64f
                 )
-                if (design.showCity) GText(city.name, design, 10f, design.accent, maxLines = 1, maxWidthDp = 60f)
+                if (design.showCity) GText(city.name, design, 10f, design.accent, maxLines = 1, maxWidthDp = headW * 0.34f)
             }
+            val cellW = (LocalSize.current.width.value - 16f) / 5f
             Row(
                 modifier = GlanceModifier.fillMaxWidth(),
-                horizontalArrangement = androidx.glance.layout.Arrangement.SpaceEvenly
+                verticalAlignment = Alignment.Vertical.CenterVertically
             ) {
                 weather.days.take(5).forEach { day ->
-                    Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
-                        GText(day.date.takeLast(5).replace("-", "/").toArabicDigits(), design, 9f, design.fg, maxLines = 1, maxWidthDp = 44f)
+                    Column(modifier = GlanceModifier.width(cellW.dp), horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
+                        GText(day.date.takeLast(5).replace("-", "/").toArabicDigits(), design, 9f, design.fg, maxLines = 1, maxWidthDp = cellW - 3f)
                         Image(provider = ImageProvider(WeatherCodes.info(day.code).icon), contentDescription = null, modifier = GlanceModifier.size(18.dp))
-                        GText("${digits(t(day.max), settings)}°", design, 10f, design.fg, maxLines = 1, maxWidthDp = 40f)
-                        GText("${digits(t(day.min), settings)}°", design, 9f, design.fg, maxLines = 1, maxWidthDp = 40f)
+                        GText("${digits(t(day.max), settings)}°", design, 10f, design.fg, maxLines = 1, maxWidthDp = cellW - 3f)
+                        GText("${digits(t(day.min), settings)}°", design, 9f, design.fg, maxLines = 1, maxWidthDp = cellW - 3f)
                     }
                 }
             }
@@ -325,21 +343,22 @@ private fun WeatherBody(design: WidgetDesign, snap: Snapshot, settings: Settings
         return
     }
 
-    Row(
-        modifier = GlanceModifier.fillMaxSize().padding(horizontal = 8.dp),
-        horizontalArrangement = androidx.glance.layout.Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.Vertical.CenterVertically
-    ) {
-        Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
-            GText("${digits(t(weather.temp), settings)}°", design, 38f * design.fontScale, design.fg, maxLines = 1, maxWidthDp = 110f)
-            GText(WeatherCodes.info(weather.code, weather.isDay).label, design, 11f, design.accent, maxLines = 1, maxWidthDp = 110f)
-            if (design.showCity) GText(city.name, design, 10f, design.fg, maxLines = 1, maxWidthDp = 110f)
+    Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Row(
+            modifier = GlanceModifier.padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.Vertical.CenterVertically
+        ) {
+            Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
+                GText("${digits(t(weather.temp), settings)}°", design, 38f * design.fontScale, design.fg, maxLines = 1, maxWidthDp = 110f)
+                GText(WeatherCodes.info(weather.code, weather.isDay).label, design, 11f, design.accent, maxLines = 1, maxWidthDp = 110f)
+                if (design.showCity) GText(city.name, design, 10f, design.fg, maxLines = 1, maxWidthDp = 110f)
+            }
+            Image(
+                provider = ImageProvider(WeatherCodes.info(weather.code, weather.isDay).icon),
+                contentDescription = WeatherCodes.info(weather.code, weather.isDay).label,
+                modifier = GlanceModifier.size(44.dp)
+            )
         }
-        Image(
-            provider = ImageProvider(WeatherCodes.info(weather.code, weather.isDay).icon),
-            contentDescription = WeatherCodes.info(weather.code, weather.isDay).label,
-            modifier = GlanceModifier.size(44.dp)
-        )
     }
 }
 
@@ -407,14 +426,14 @@ private fun BatteryBody(design: WidgetDesign, snap: Snapshot) {
     when (design.variant) {
         "bar" -> Column(
             modifier = GlanceModifier.fillMaxSize().padding(horizontal = 10.dp),
-            verticalArrangement = androidx.glance.layout.Arrangement.Center
+            verticalAlignment = Alignment.Vertical.CenterVertically
         ) {
             Row(
                 modifier = GlanceModifier.fillMaxWidth(),
-                horizontalArrangement = androidx.glance.layout.Arrangement.SpaceBetween
+                verticalAlignment = Alignment.Vertical.CenterVertically
             ) {
-                GText("البطارية", design, 11f, design.fg, maxLines = 1, maxWidthDp = 60f)
-                GText(pctText, design, 13f, color, maxLines = 1, maxWidthDp = 60f)
+                GText("البطارية", design, 11f, design.fg, maxLines = 1, maxWidthDp = 70f)
+                GText(pctText, design, 13f, color, maxLines = 1, maxWidthDp = 70f)
             }
             val context = LocalContext.current
             val density = context.resources.displayMetrics.density
@@ -490,13 +509,15 @@ private fun ShortcutBody(design: WidgetDesign) {
         R.drawable.ic_shortcut_place to "خريطة",
         R.drawable.ic_shortcut_home to "منزل"
     )
+    val sz = LocalSize.current
+    val cellW = (sz.width.value - 12f) / 4f
+    val showLabels = design.variant != "row" && sz.width.value >= 150f
     Row(
         modifier = GlanceModifier.fillMaxSize().padding(horizontal = 6.dp),
-        horizontalArrangement = androidx.glance.layout.Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.Vertical.CenterVertically
     ) {
         icons.forEach { (res, label) ->
-            Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
+            Column(modifier = GlanceModifier.width(cellW.dp), horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
                 Box(
                     modifier = GlanceModifier.size(38.dp),
                     contentAlignment = Alignment.Center
@@ -507,8 +528,8 @@ private fun ShortcutBody(design: WidgetDesign) {
                         modifier = GlanceModifier.size(22.dp)
                     )
                 }
-                if (design.variant != "row") {
-                    GText(label, design, 9f, design.accent, maxLines = 1, maxWidthDp = 46f)
+                if (showLabels) {
+                    GText(label, design, 9f, design.accent, maxLines = 1, maxWidthDp = cellW - 2f)
                 }
             }
         }

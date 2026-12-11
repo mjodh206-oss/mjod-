@@ -92,12 +92,14 @@ fun GlassCard(
                 spotColor = Color.Black
             )
             .clip(shape)
-            .background(
-                if (design.bgMode == BgMode.SOLID) cardColor
-                else Brush.verticalGradient(
-                    listOf(
-                        cardColor.copy(alpha = (cardColor.alpha + design.glassAlpha * 0.35f).coerceAtMost(1f)),
-                        cardColor.copy(alpha = (cardColor.alpha * 0.82f).coerceAtMost(1f))
+            .then(
+                if (design.bgMode == BgMode.SOLID) Modifier.background(cardColor)
+                else Modifier.background(
+                    Brush.verticalGradient(
+                        listOf(
+                            cardColor.copy(alpha = (cardColor.alpha + design.glassAlpha * 0.35f).coerceAtMost(1f)),
+                            cardColor.copy(alpha = (cardColor.alpha * 0.82f).coerceAtMost(1f))
+                        )
                     )
                 )
             )
