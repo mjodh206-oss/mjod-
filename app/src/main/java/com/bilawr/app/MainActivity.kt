@@ -89,7 +89,7 @@ private fun AppRoot(vm: MainViewModel) {
         } else {
             Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 when {
-                    !onboarded -> OnboardingScreen(vm)
+                    !onboarded -> OnboardingScreen { vm.completeOnboarding() }
                     else -> when (screen) {
                         Screen.Home -> HomeScreen(vm)
                         Screen.Editor -> EditorScreen(vm)

@@ -28,6 +28,7 @@ data class Settings(
     val units: String = "metric",         // metric | imperial
     val refreshMinutes: Int = 30,
     val splashMode: String = "auto",      // auto | short | full
+    val theme: String = "dark",           // dark | light | system | auto
     val splashSound: Boolean = false,
     val splashHaptic: Boolean = true,
     val altIcon: String = "default",      // default | gold | emerald | black
@@ -43,7 +44,7 @@ data class Settings(
         put("language", language); put("dateSystem", dateSystem); put("time24", time24)
         put("arabicDigits", arabicDigits); put("cityId", cityId); put("calcMethod", calcMethod)
         put("asrHanafi", asrHanafi); put("units", units); put("refreshMinutes", refreshMinutes)
-        put("splashMode", splashMode); put("splashSound", splashSound); put("splashHaptic", splashHaptic)
+        put("splashMode", splashMode); put("splashSound", splashSound); put("splashHaptic", splashHaptic); put("theme", theme)
         put("altIcon", altIcon); put("hijriAdjust", hijriAdjust); put("dailyDesign", dailyDesign)
         put("pro", pro); put("proTrialStart", proTrialStart); put("onboarded", onboarded)
         put("splashSeen", splashSeen); put("rateShown", rateShown)
@@ -64,6 +65,7 @@ data class Settings(
                 units = o.optString("units", "metric"),
                 refreshMinutes = o.optInt("refreshMinutes", 30),
                 splashMode = o.optString("splashMode", "auto"),
+                theme = o.optString("theme", "dark"),
                 splashSound = o.optBoolean("splashSound", false),
                 splashHaptic = o.optBoolean("splashHaptic", true),
                 altIcon = o.optString("altIcon", "default"),

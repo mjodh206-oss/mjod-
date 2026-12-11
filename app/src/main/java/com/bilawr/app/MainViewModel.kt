@@ -66,7 +66,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch {
             val s = settingsRepo.settings.first()
-            _start.value = if (s.splashShort) SplashStart.SHORT else SplashStart.FULL
+            _start.value = if (s.splashMode == "short") SplashStart.SHORT else SplashStart.FULL
             _onboardingDone.value = s.onboarded
         }
         // تحديث الطقس والواجهات عند الإقلاع
@@ -179,20 +179,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         snack("غيّرت أيقونة التطبيق ✦")
-    }
-
-    fun applyExactAlarmPref() {
-        if (Build.VERSION.SDK_INT >= 31) {
-            val am = get().getSystemService(AlarmManager::class.java)
-            if (settings.value.exactAlarms && am != null && !am.canScheduleExactAlarms()) {
-                runCatching {
-                    get().startActivity(
-                        Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
-                }
-            }
-        }
     }
 
     fun snack(message: String) {

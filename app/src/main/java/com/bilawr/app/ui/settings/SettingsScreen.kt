@@ -40,7 +40,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bilawr.app.MainViewModel
 import com.bilawr.app.Screen
-import com.bilawr.app.data.AsrFactor
 import com.bilawr.app.data.CalcMethod
 import com.bilawr.app.data.Cities
 import com.bilawr.app.ui.theme.BilawrColors
@@ -90,15 +89,15 @@ fun SettingsScreen(vm: MainViewModel) {
                 Text("طريقة الحساب", color = Color(BilawrColors.IvoryLong), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 6.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     CalcMethod.entries.forEach { m ->
-                        Pill(m.arabic, settings.method == m.id) { vm.updateSettings { it.copy(method = m.id) } }
+                        Pill(m.label, settings.calcMethod == m.name) { vm.updateSettings { it.copy(calcMethod = m.name) } }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("العصر: ", color = Color(BilawrColors.IvoryLong), style = MaterialTheme.typography.bodyMedium)
-                    Pill("شافعي", settings.asr == AsrFactor.SHAFII) { vm.updateSettings { it.copy(asr = AsrFactor.SHAFII) } }
+                    Pill("شافعي", !settings.asrHanafi) { vm.updateSettings { it.copy(asrHanafi = false) } }
                     Spacer(Modifier.width(8.dp))
-                    Pill("حنفي", settings.asr == AsrFactor.HANAFI) { vm.updateSettings { it.copy(asr = AsrFactor.HANAFI) } }
+                    Pill("حنفي", settings.asrHanafi) { vm.updateSettings { it.copy(asrHanafi = true) } }
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -112,8 +111,7 @@ fun SettingsScreen(vm: MainViewModel) {
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Toggle("نظام 24 ساعة", settings.hour24) { vm.updateSettings { it.copy(hour24 = it.hour24.not()) } }
-                Toggle("إظهار الثواني بالساعة", settings.showSeconds) { vm.updateSettings { it.copy(showSeconds = it.showSeconds.not()) } }
+                Toggle("نظام 24 ساعة", settings.time24) { vm.updateSettings { it.copy(time24 = it.time24.not()) } }
             }
         }
 
@@ -137,11 +135,7 @@ fun SettingsScreen(vm: MainViewModel) {
         // ── الإشعارات ──
         item {
             Card(title = "الإشعارات") {
-                Toggle("تصميم يومي جديد", settings.dailyNotice) { vm.updateSettings { it.copy(dailyNotice = it.dailyNotice.not()) } }
-                Toggle("تنبيهات مواقيت دقيقة (إنذار)", settings.exactAlarms) {
-                    vm.updateSettings { it.copy(exactAlarms = it.exactAlarms.not()) }
-                    vm.applyExactAlarmPref()
-                }
+                Toggle("تصميم يومي جديد", settings.dailyDesign) { vm.updateSettings { it.copy(dailyDesign = it.dailyDesign.not()) } }
                 Text(
                     "إشعار المواقيت يُرسل عند وقت الصلاة القادمة مع بطاقة زجاجية.",
                     color = Color.White.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall
