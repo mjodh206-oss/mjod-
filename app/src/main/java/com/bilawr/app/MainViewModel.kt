@@ -85,7 +85,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val data = intent?.data ?: return
         val id = data.getQueryParameter("d") ?: return
         handledIntent = true
-        val design = Catalog.by(id) ?: return
+        val design = Catalog.get(id) ?: return
         _editorDraft.value = design
         _screen.value = Screen.Editor
     }
@@ -124,15 +124,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _screen.value = Screen.Pro
             return
         }
-        val ctx: Context = get()
-        val pi = android.app.PendingIntent.getActivity(
-            ctx, 0,
-            Intent(ctx, MainActivity::class.java),
-            android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT
-        )
-        WidgetPinner.requestPinAppWidget(ctx, design, pi) {
-            snack("أضِف الودجت من قائمة الودجتس — ابحث عن بلّور")
-        }
+        val ok = WidgetPinner.pin(get(), design.type, design)
+        if (!ok) snack("تعذّرت الإضافة التلقائية — ابحث عن بلّور في قائمة الودجتس وأضِفه يدوياً")
     }
 
     fun updateSettings(transform: (Settings) -> Settings) {
