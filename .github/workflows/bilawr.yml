@@ -32,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -eu
-          ./gradlew --console=plain :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
+          scripts/ci-gradle.sh :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
       - name: Package deliverables
         shell: bash
         run: |
