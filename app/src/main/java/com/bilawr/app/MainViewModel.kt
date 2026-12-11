@@ -1,6 +1,7 @@
 package com.bilawr.app
 
 import android.app.AlarmManager
+import android.app.Application
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -11,6 +12,7 @@ import com.bilawr.app.core.Catalog
 import com.bilawr.app.core.WidgetDesign
 import com.bilawr.app.data.Settings
 import com.bilawr.app.data.SettingsRepo
+import com.bilawr.app.data.Cities
 import com.bilawr.app.data.DesignsRepo
 import com.bilawr.app.data.WeatherRepo
 import com.bilawr.app.data.WidgetStore
@@ -18,6 +20,7 @@ import com.bilawr.app.widgets.WidgetPinner
 import com.bilawr.app.widgets.updateAllWeatherWidgets
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -70,7 +73,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             runCatching {
                 val s = settingsRepo.settings.first()
-                WeatherRepo.refresh(get(), s)
+                WeatherRepo.refresh(get(), Cities.byId(s.cityId))
                 updateAllWeatherWidgets(get())
             }
         }
@@ -103,12 +106,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun saveCurrentDesign() {
         val draft = _editorDraft.value ?: return
-        designsRepo.save(draft)
+        viewModelScope.launch {
+            designsRepo.save(draft)
+        }
         snack("حُفظ التصميم في «مصمّماتي» ♥")
     }
 
     fun toggleFavorite(id: String) {
-        designsRepo.toggleFavorite(id)
+        viewModelScope.launch {
+            designsRepo.toggleFavorite(id)
+        }
     }
 
     fun pinToHome(design: WidgetDesign) {

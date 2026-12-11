@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -44,6 +45,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.asAndroidBitmap
+import kotlinx.coroutines.launch
+import java.io.ByteArrayOutputStream
+import java.io.File
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -52,6 +59,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -89,6 +97,7 @@ private val STYLE_OPTIONS = listOf(
 private val FREE_FONTS = setOf(Fonts.TAHAMA, Fonts.AMIRI, Fonts.AREF, Fonts.REEM, Fonts.TAJAWAL)
 
 /** محرر التصميم: معاينة حية + تحكم كامل + تراجع/إعادة. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditorScreen(vm: MainViewModel) {
     val draft by vm.editorDraft.collectAsState()
@@ -96,6 +105,8 @@ fun EditorScreen(vm: MainViewModel) {
     val settings by vm.settings.collectAsState()
     val context = LocalContext.current
 
+    val scope = rememberCoroutineScope()
+    val shareLayer = rememberGraphicsLayer()
     val undoStack = remember { mutableStateListOf<WidgetDesign>() }
     val redoStack = remember { mutableStateListOf<WidgetDesign>() }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -162,17 +173,26 @@ fun EditorScreen(vm: MainViewModel) {
                         Text("إعادة", color = if (redoStack.isNotEmpty()) Color(BilawrColors.IvoryLong) else Color.White.copy(alpha = 0.3f), style = MaterialTheme.typography.labelMedium)
                     }
                     IconButton(onClick = {
-                        runCatching {
-                            val bmp = com.bilawr.app.widgets.TextBitmap.widget(design, 720f, 960f)
-                            val uri = com.bilawr.app.widgets.TextBitmap.saveToCache(context, bmp, "share_${design.id}.png")
-                            val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                                type = "image/png"
-                                putExtra(android.content.Intent.EXTRA_STREAM, uri)
-                                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        scope.launch {
+                            runCatching {
+                                val bitmap = shareLayer.toImageBitmap()
+                                val bytes = ByteArrayOutputStream()
+                                bitmap.asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, bytes)
+                                val dir = File(context.cacheDir, "share").apply { mkdirs() }
+                                val file = File(dir, "bilawr_${design.id}.png")
+                                file.writeBytes(bytes.toByteArray())
+                                val uri = androidx.core.content.FileProvider.getUriForFile(
+                                    context, "${context.packageName}.fileprovider", file
+                                )
+                                val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                    type = "image/png"
+                                    putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                                    addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                context.startActivity(android.content.Intent.createChooser(send, "مشاركة التصميم"))
+                            }.onFailure {
+                                vm.snack("تعذّرت المشاركة، حاول مجدداً")
                             }
-                            context.startActivity(android.content.Intent.createChooser(send, "مشاركة التصميم"))
-                        }.onFailure {
-                            vm.snack("تعذّرت المشاركة، حاول مجدداً")
                         }
                     }) {
                         Icon(Icons.Default.Share, contentDescription = "مشاركة", tint = Color(BilawrColors.GoldLong))
@@ -216,6 +236,11 @@ fun EditorScreen(vm: MainViewModel) {
                         .clip(RoundedCornerShape(24.dp))
                         .background(Color.White.copy(alpha = 0.04f))
                         .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(24.dp))
+                        .drawWithContent {
+                            shareLayer.record {
+                                this@drawWithContent.drawContent()
+                            }
+                        }
                 ) {
                     WidgetPreview(design, Modifier.fillMaxSize().padding(14.dp))
                 }
